@@ -1,5 +1,7 @@
 # x402 Payment-Requirements Validator
 
+> **Live Web App:** **[https://arcanumfleet.tech/x402-validator](https://arcanumfleet.tech/x402-validator)** · **Release Build:** **[v1.0.0](https://github.com/LarynaB/x402-validator/releases/tag/v1.0.0)**
+
 **Competition:** Code Olympics Winter Championship 2026  
 **Discipline:** **Precision**
 

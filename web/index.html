@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402 Payment-Requirements Validator — ArcanumFleet</title>
+  <style>
+    :root {
+      --bg: #060a14;
+      --card: #0c1324;
+      --border: rgba(56, 189, 248, 0.18);
+      --text: #e6eef8;
+      --muted: #8ea3c4;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 35% at 85% 15%, rgba(16, 185, 129, 0.08), transparent 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h1 {
+      margin: 0; font-size: 1.55rem;
+      background: linear-gradient(90deg, #22d3ee, #34d399, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; font-family: ui-monospace, monospace;
+      background: rgba(34, 211, 238, 0.12); color: var(--cyan); border: 1px solid var(--border);
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    button {
+      cursor: pointer; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border); background: #13203b; color: var(--text); transition: 0.15s;
+    }
+    button:hover { border-color: var(--cyan); }
+    button.primary { background: var(--cyan); color: #04101d; border-color: var(--cyan); }
+    button.primary:hover { opacity: 0.92; }
+    textarea {
+      width: 100%; min-height: 240px; resize: vertical; padding: 12px;
+      border-radius: 10px; border: 1px solid var(--border); background: #070d1b; color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; line-height: 1.45;
+    }
+    label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); cursor: pointer; }
+    .status { font-family: ui-monospace, monospace; font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+    .ok { color: var(--emerald); }
+    .err { color: var(--rose); }
+    .issue {
+      padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 0.84rem;
+      font-family: ui-monospace, monospace; border-left: 3px solid var(--rose); background: rgba(244, 63, 94, 0.08);
+    }
+    .issue.warning { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+    pre {
+      margin: 10px 0 0; padding: 12px; border-radius: 10px; background: #070d1b;
+      border: 1px solid var(--border); overflow-x: auto; font-size: 0.78rem; color: #bae6fd;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+    a { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>x402 Payment-Requirements Validator</h1>
+        <div class="sub">Zero-dependency Python stdlib validator for HTTP 402 payment requirements (EVM &amp; Solana).</div>
+      </div>
+      <span class="badge">Code Olympics Winter 2026 · Precision</span>
+    </header>
+
+    <div class="card">
+      <div class="row">
+        <span style="font-size:0.8rem;color:var(--muted);">Load sample:</span>
+        <button type="button" onclick="loadSample('evm')">Valid EVM (Base)</button>
+        <button type="button" onclick="loadSample('solana')">Valid Solana (v2)</button>
+        <button type="button" onclick="loadSample('broken')">Multi-Error (33B Base58 + Bool)</button>
+        <button type="button" onclick="loadSample('malformed')">Malformed JSON</button>
+      </div>
+      <textarea id="payload" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:12px;margin-bottom:0;justify-content:space-between;">
+        <label class="toggle"><input type="checkbox" id="strict" /> Strict mode (warn on unknown fields)</label>
+        <button type="button" class="primary" onclick="runValidate()">Validate x402 JSON</button>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <div id="statusLine" class="status"></div>
+      <div id="issuesList"></div>
+      <pre id="rawJson"></pre>
+    </div>
+
+    <footer>
+      Built by <strong>ArcanumFleet</strong> ·
+      <a href="https://github.com/LarynaB/x402-validator" target="_blank" rel="noopener noreferrer">GitHub Repo</a> ·
+      <a href="https://github.com/LarynaB/x402-validator/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Release v1.0.0</a>
+    </footer>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      evm: JSON.stringify({
+        x402Version: 1,
+        accepts: [{
+          scheme: "exact",
+          network: "base",
+          maxAmountRequired: "10000",
+          resource: "https://api.example.com/v1/quote",
+          description: "Real-time quote endpoint",
+          mimeType: "application/json",
+          payTo: "0x1111111111111111111111111111111111111111",
+          maxTimeoutSeconds: 60,
+          asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          extra: { name: "USDC", version: "2" }
+        }]
+      }, null, 2),
+      solana: JSON.stringify({
+        x402Version: 2,
+        accepts: [{
+          scheme: "exact",
+          network: "solana",
+          amount: "25000",
+          resource: "https://api.example.com/v1/solana-data",
+          description: "Solana telemetry endpoint",
+          mimeType: "application/json",
+          payTo: "11111111111111111111111111111111",
+          maxTimeoutSeconds: 120,
+          asset: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        }]
+      }, null, 2),
+      broken: JSON.stringify({
+        x402Version: true,
+        accepts: [{
+          scheme: "streaming",
+          network: "solana",
+          maxAmountRequired: "-50.5",
+          resource: "ftp://bad-scheme.example/x",
+          description: "",
+          mimeType: "not-a-mime",
+          payTo: "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          maxTimeoutSeconds: false,
+          asset: "0OIl1111111111111111111111111111"
+        }]
+      }, null, 2),
+      malformed: '{ "x402Version": NaN, "accepts": ['
+    };
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function loadSample(k) {
+      document.getElementById("payload").value = SAMPLES[k] || "";
+      runValidate();
+    }
+
+    async function runValidate() {
+      const raw = document.getElementById("payload").value;
+      const strict = document.getElementById("strict").checked;
+      const card = document.getElementById("resultCard");
+      const status = document.getElementById("statusLine");
+      const list = document.getElementById("issuesList");
+      const pre = document.getElementById("rawJson");
+      card.style.display = "block";
+      status.textContent = "Validating...";
+      status.className = "status";
+      list.innerHTML = "";
+      try {
+        const r = await fetch("/api/x402-validator/validate?strict=" + (strict ? "true" : "false"), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          body: raw
+        });
+        const d = await r.json();
+        status.className = "status " + (d.valid ? "ok" : "err");
+        status.textContent = d.valid
+          ? `VALID — ${d.requirements_checked} requirement(s), ${d.warning_count} warning(s)`
+          : `INVALID — ${d.error_count} error(s), ${d.warning_count} warning(s)`;
+        list.innerHTML = (d.issues || []).map(i =>
+          `<div class="issue ${i.severity === 'warning' ? 'warning' : ''}">` +
+          `<strong>[${esc(i.severity.toUpperCase())}]</strong> ${esc(i.path)} (${esc(i.code)}): ${esc(i.message)}</div>`
+        ).join("");
+        pre.textContent = JSON.stringify(d, null, 2);
+      } catch (e) {
+        status.className = "status err";
+        status.textContent = "Request failed: " + e;
+      }
+    }
+
+    loadSample("evm");
+  </script>
+</body>
+</html>
