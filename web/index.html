@@ -30,19 +30,20 @@
     }
     .wrap { max-width: 920px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .brand-row { display: flex; align-items: center; gap: 12px; }
-    .home-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
-      background: #080f1e; border: 1.5px solid rgba(212, 175, 55, 0.55);
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.28), inset 0 0 8px rgba(34, 211, 238, 0.16);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    .brand-left { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .home-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5), 0 0 12px rgba(34, 211, 238, 0.35);
+    @keyframes afTranscend {
+      0% { box-shadow: 0 0 14px #38bdf8, 0 0 28px #a855f7, 0 0 42px #fbbf24; border-color: #38bdf8; }
+      33% { box-shadow: 0 0 16px #a855f7, 0 0 32px #ec4899, 0 0 46px #38bdf8; border-color: #c084fc; }
+      66% { box-shadow: 0 0 16px #fbbf24, 0 0 32px #34d399, 0 0 46px #a855f7; border-color: #fbbf24; }
+      100% { box-shadow: 0 0 14px #38bdf8, 0 0 28px #a855f7, 0 0 42px #fbbf24; border-color: #38bdf8; }
     }
-    .home-btn img { width: 28px; height: 28px; object-fit: contain; display: block; }
+    .brand-left:hover .brand-logo { transform: scale(1.1); animation: afTranscend 2.2s linear infinite; }
     h1 {
       margin: 0; font-size: 1.55rem;
       background: linear-gradient(90deg, #22d3ee, #34d399, #38bdf8);
@@ -91,15 +92,13 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="brand-row">
-        <a class="home-btn" href="/overview" title="Back to ArcanumFleet Overview">
-          <img src="/assets/arcanum-logo.png" alt="ArcanumFleet Home" />
-        </a>
+      <a class="brand-left" href="/overview" title="Back to ArcanumFleet Overview">
+        <img class="brand-logo" src="/assets/arcanum-logo.png" alt="ArcanumFleet" />
         <div>
           <h1>x402 Payment-Requirements Validator</h1>
           <div class="sub">Zero-dependency Python stdlib validator for HTTP 402 payment requirements (EVM &amp; Solana).</div>
         </div>
-      </div>
+      </a>
       <span class="badge">Code Olympics Winter 2026 · Precision</span>
     </header>
 
